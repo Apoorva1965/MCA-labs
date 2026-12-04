@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Inventory Management System</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            background-color: #f2f2f2;
+        }
+        
+        .container {
+            margin-top: 40px;
+        }
+        
+        h2 {
+            text-align: center;
+            color: darkblue;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Inventory Management System</h2>
+
+        <div class="row mt-4">
+
+            <div class="col-md-4">
+                <input type="text" id="name" class="form-control" placeholder="Product Name">
+            </div>
+
+            <div class="col-md-3">
+                <input type="number" id="quantity" class="form-control" placeholder="Quantity">
+            </div>
+
+            <div class="col-md-3">
+                <input type="number" id="price" class="form-control" placeholder="Price">
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-primary" onclick="addItem()">
+                Add
+            </button>
+            </div>
+
+        </div>
+
+        <table class="table table-bordered table-striped mt-4">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Product Name</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="inventory">
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        function addItem() {
+
+            let name = document.getElementById("name").value;
+            let quantity = document.getElementById("quantity").value;
+            let price = document.getElementById("price").value;
+
+            if (name == "" || quantity == "" || price == "") {
+                alert("Please enter all details");
+                return;
+            }
+
+            let table = document.getElementById("inventory");
+
+            let row = table.insertRow();
+
+            row.insertCell(0).innerHTML = name;
+            row.insertCell(1).innerHTML = quantity;
+            row.insertCell(2).innerHTML = price;
+
+            row.insertCell(3).innerHTML =
+                '<button class="btn btn-danger" onclick="deleteItem(this)">Delete</button>';
+
+            document.getElementById("name").value = "";
+            document.getElementById("quantity").value = "";
+            document.getElementById("price").value = "";
+
+        }
+
+        function deleteItem(button) {
+
+            let row = button.parentNode.parentNode;
+
+            row.remove();
+
+        }
+
+        function loadItems() {
+
+            fetch("https://dummyjson.com/products?limit=5")
+
+            .then(response => response.json())
+
+            .then(data => {
+
+                let table = document.getElementById("inventory");
+
+                table.innerHTML = "";
+
+                data.products.forEach(product => {
+
+                    let row = table.insertRow();
+
+                    row.insertCell(0).innerHTML = product.title;
+                    row.insertCell(1).innerHTML = product.stock;
+                    row.insertCell(2).innerHTML = product.price;
+
+                    row.insertCell(3).innerHTML =
+                        '<button class="btn btn-danger" onclick="deleteItem(this)">Delete</button>';
+
+                });
+
+            })
+
+            .catch(error => alert("Error loading products"));
+
+        }
+
+        // Load products automatically
+        window.onload = loadItems;
+    </script>
+
+</body>
+
+</html>
